@@ -5,40 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>7/8 節拍器</title>
 <style>
-  :root { --bg:#f6f7f5; --ink:#1d2a26; --sub:#5b6964; --off:#d5dcd8; --on:#0f766e; --hot:#c2410c; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#141a18; --ink:#eef3f0; --sub:#a0aea8; --off:#35403c; --on:#2dd4bf; --hot:#fb923c; }
-  }
+  :root { color-scheme:light; --red:#d0021b; }
   * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px 16px;
-    background:var(--bg); color:var(--ink); font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif; }
-  main { width:100%; max-width:420px; }
-  h1 { margin:0; font-size:28px; }
-  .count { height:96px; display:grid; place-items:center; font-size:64px; font-weight:700; font-variant-numeric:tabular-nums; }
-  .bar { display:flex; gap:16px; margin-bottom:20px; }
-  .group { display:flex; gap:6px; }
-  .dot { width:28px; height:28px; border-radius:50%; background:var(--off); }
-  .dot.accent { border:3px solid var(--on); }
-  .dot.now { background:var(--on); }
-  .dot.first.now { background:var(--hot); border-color:var(--hot); }
-  label { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:20px; font-size:17px; }
-  input[type=number] { width:88px; padding:8px; font:inherit; text-align:right; color:inherit; background:transparent; border:1px solid var(--sub); border-radius:8px; }
-  input[type=range] { width:100%; margin:14px 0 0; accent-color:var(--on); }
-  input[type=checkbox] { width:24px; height:24px; accent-color:var(--on); }
-  button { width:100%; margin-top:28px; padding:16px; font:inherit; font-size:20px; font-weight:700; border:0; border-radius:12px; background:var(--ink); color:var(--bg); cursor:pointer; }
-  :focus-visible { outline:3px solid var(--hot); outline-offset:3px; }
+  body { margin:0; background:#fff; color:#111; font:17px/1.4 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif; }
+  main { max-width:820px; margin:0 auto; padding:28px 18px 40px; }
+  h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .top { display:flex; justify-content:space-between; align-items:center; height:64px; }
+  .tempo, #count { font-family:"Times New Roman",Times,serif; font-weight:700; }
+  .tempo { display:flex; align-items:center; gap:8px; font-size:34px; }
+  .tempo svg { width:17px; height:38px; }
+  #bpm { width:2.1em; padding:0; font:inherit; color:inherit; background:none; border:0; border-bottom:1px solid #111; border-radius:0; appearance:textfield; -moz-appearance:textfield; }
+  #bpm::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  #count { font-size:60px; line-height:1; color:var(--red); }
+  .meter { font-size:34px; margin-right:18px; }
+  #score { display:flex; flex-wrap:wrap; gap:18px 48px; margin:22px 0 32px; }
+  .bar { display:flex; gap:min(5.5vw,24px); }
+  .group { display:flex; gap:min(2vw,8px); }
+  .dot { width:min(9.6vw,38px); aspect-ratio:1; border-radius:50%; background:#d9d9d9; }
+  .dot.accent { background:#fff; border:3px solid #111; }
+  .weak-off .dot:not(.accent) { background:#f0f0f0; }
+  .dot.now, .weak-off .dot.now { background:#111; }
+  .dot.first.now { background:var(--red); border-color:var(--red); }
+  .row { display:grid; grid-template-columns:3em 1fr 3.2em; align-items:center; gap:12px; min-height:48px; }
+  .row output { text-align:right; font-variant-numeric:tabular-nums; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:32px; margin:0; background:linear-gradient(#111,#111) center/100% 1px no-repeat; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:12px; height:28px; background:#111; border:0; border-radius:0; }
+  input[type=range]::-moz-range-thumb { width:12px; height:28px; background:#111; border:0; border-radius:0; }
+  .check { display:flex; align-items:center; gap:10px; min-height:48px; }
+  .check input { width:20px; height:20px; margin:0; accent-color:#111; }
+  button { margin-top:20px; min-width:9em; padding:13px 0; font:inherit; font-size:19px; color:#fff; background:#111; border:0; border-radius:0; cursor:pointer; }
+  @media (max-width:500px) { button { width:100%; } }
+  :focus-visible { outline:2px solid var(--red); outline-offset:3px; }
 </style>
 </head>
 <body>
 <main>
   <h1>7/8 節拍器</h1>
-  <div class="count" id="count"></div>
-  <div id="bars"></div>
-  <label for="bpm">速度（♩＝）<input type="number" id="bpm" min="30" max="240" value="120" inputmode="numeric"></label>
-  <input type="range" id="slider" min="30" max="240" value="120" aria-label="速度">
-  <label for="vol">音量<output id="volText" for="vol">80%</output></label>
-  <input type="range" id="vol" min="0" max="100" value="80">
-  <label for="sub">非重拍的八分音符<input type="checkbox" id="sub" checked></label>
+  <div class="top">
+    <label class="tempo"><span class="meter">7/8</span><svg viewBox="0 0 17 38" aria-hidden="true"><ellipse cx="7" cy="32" rx="6.6" ry="4.8" transform="rotate(-20 7 32)"/><path d="M13 31V2" stroke="#111" stroke-width="1.8"/></svg>=
+      <input type="number" id="bpm" min="30" max="240" value="120" inputmode="numeric" aria-label="速度，每分鐘四分音符數"></label>
+    <div id="count"></div>
+  </div>
+  <div id="score" role="img" aria-label="7/8 拍，2+2+3、3+2+2 兩小節反覆"></div>
+  <label class="row">速度<input type="range" id="slider" min="30" max="240" value="120"></label>
+  <label class="row">音量<input type="range" id="vol" min="0" max="100" value="80"><output id="volText">80%</output></label>
+  <label class="check"><input type="checkbox" id="sub" checked>非重拍的八分音符</label>
   <button id="toggle" type="button">開始</button>
 </main>
 <script>
@@ -64,7 +75,7 @@ BARS.forEach(bar => {
     }
     row.append(group);
   });
-  $('bars').append(row);
+  $('score').append(row);
 });
 
 let ctx, master, timer, running = false, bpm = 120, tick = 0, nextTime = 0, queue = [], live = [];
@@ -155,6 +166,7 @@ function setBpm(value) {
 $('slider').oninput = e => { setBpm(e.target.value); $('bpm').value = bpm; };
 $('bpm').oninput = e => { if (e.target.value >= 30 && e.target.value <= 240) setBpm(e.target.value); };
 $('bpm').onchange = e => { setBpm(e.target.value); e.target.value = bpm; };
+$('sub').onchange = () => $('score').classList.toggle('weak-off', !$('sub').checked);
 $('vol').oninput = () => {
   $('volText').textContent = $('vol').value + '%';
   if (master) master.gain.setTargetAtTime(volume(), ctx.currentTime, 0.01);
