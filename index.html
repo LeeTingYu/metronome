@@ -4,53 +4,69 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>7/8 節拍器</title>
+<meta name="theme-color" content="#000000">
 <style>
-  :root { color-scheme:light; --red:#d0021b; }
+  :root { color-scheme:dark; --hot:#ffb224; }
   * { box-sizing:border-box; }
-  body { margin:0; background:#fff; color:#111; font:17px/1.4 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif; }
-  main { max-width:820px; margin:0 auto; padding:28px 18px 40px; }
-  h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-  .top { display:flex; justify-content:space-between; align-items:center; height:64px; }
-  .tempo, #count { font-family:"Times New Roman",Times,serif; font-weight:700; }
-  .tempo { display:flex; align-items:center; gap:8px; font-size:34px; }
-  .tempo svg { width:17px; height:38px; }
-  #bpm { width:2.1em; padding:0; font:inherit; color:inherit; background:none; border:0; border-bottom:1px solid #111; border-radius:0; appearance:textfield; -moz-appearance:textfield; }
-  #bpm::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-  #count { font-size:60px; line-height:1; color:var(--red); }
-  .meter { font-size:34px; margin-right:18px; }
-  #score { display:flex; flex-wrap:wrap; gap:18px 48px; margin:22px 0 32px; }
-  .bar { display:flex; gap:min(5.5vw,24px); }
+  body { margin:0; background:#000; color:#fff; font:17px/1.4 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif; -webkit-tap-highlight-color:transparent; }
+  main { width:100%; max-width:430px; min-height:100vh; min-height:100svh; margin:0 auto; padding:24px 24px max(24px,env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; justify-content:space-between; gap:24px; }
+  h1 { margin:0; font-size:20px; font-weight:600; }
+  .beats { position:relative; }
+  #score { display:grid; gap:18px; justify-content:center; }
+  .bar { display:flex; justify-content:space-between; gap:min(6vw,26px); }
   .group { display:flex; gap:min(2vw,8px); }
-  .dot { width:min(9.6vw,38px); aspect-ratio:1; border-radius:50%; background:#d9d9d9; }
-  .dot.accent { background:#fff; border:3px solid #111; }
-  .weak-off .dot:not(.accent) { background:#f0f0f0; }
-  .dot.now, .weak-off .dot.now { background:#111; }
-  .dot.first.now { background:var(--red); border-color:var(--red); }
-  .row { display:grid; grid-template-columns:3em 1fr 3.2em; align-items:center; gap:12px; min-height:48px; }
+  .dot { width:min(8.6vw,36px); aspect-ratio:1; border-radius:50%; background:#3a3a3a; }
+  .dot.accent { background:none; border:2px solid #fff; }
+  .weak-off .dot:not(.accent) { background:#1c1c1c; }
+  .dot.now, .weak-off .dot.now { background:#fff; }
+  .dot.first.now { background:var(--hot); border-color:var(--hot); }
+  #count { position:absolute; inset:0; display:grid; place-items:center; font-size:88px; line-height:1; font-weight:700; color:var(--hot); }
+  #count:empty { display:none; }
+  .counting #score { opacity:.15; }
+  .tempo { display:grid; grid-template-columns:64px 1fr 64px; align-items:center; }
+  .tempo button { height:64px; padding:0; border:0; border-radius:50%; background:#1c1c1c; color:#fff; font:300 34px/1 system-ui,sans-serif; cursor:pointer; touch-action:manipulation; }
+  .tempo button:active { background:#3a3a3a; }
+  .num { text-align:center; }
+  #bpm { display:block; width:100%; padding:0; border:0; background:none; color:inherit; text-align:center; font:700 min(88px,21vw)/1 system-ui,sans-serif; font-variant-numeric:tabular-nums; letter-spacing:-.03em; appearance:textfield; -moz-appearance:textfield; }
+  #bpm::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .num span { color:#a6a6a6; font-size:15px; }
+  .settings { display:grid; gap:8px; }
+  input[type=range] { --p:50%; -webkit-appearance:none; appearance:none; display:block; width:100%; height:44px; margin:0; cursor:pointer;
+    background:linear-gradient(90deg,#fff var(--p),#333 var(--p)) center/100% 4px no-repeat; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:26px; height:26px; border:0; border-radius:50%; background:#fff; }
+  input[type=range]::-moz-range-thumb { width:26px; height:26px; border:0; border-radius:50%; background:#fff; }
+  .row { display:grid; grid-template-columns:auto 1fr 3em; align-items:center; gap:16px; }
   .row output { text-align:right; font-variant-numeric:tabular-nums; }
-  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:32px; margin:0; background:linear-gradient(#111,#111) center/100% 1px no-repeat; }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:12px; height:28px; background:#111; border:0; border-radius:0; }
-  input[type=range]::-moz-range-thumb { width:12px; height:28px; background:#111; border:0; border-radius:0; }
-  .check { display:flex; align-items:center; gap:10px; min-height:48px; }
-  .check input { width:20px; height:20px; margin:0; accent-color:#111; }
-  button { margin-top:20px; min-width:9em; padding:13px 0; font:inherit; font-size:19px; color:#fff; background:#111; border:0; border-radius:0; cursor:pointer; }
-  @media (max-width:500px) { button { width:100%; } }
-  :focus-visible { outline:2px solid var(--red); outline-offset:3px; }
+  .check { display:flex; justify-content:space-between; align-items:center; min-height:44px; cursor:pointer; }
+  .check input { -webkit-appearance:none; appearance:none; width:50px; height:30px; margin:0; border-radius:15px; background:radial-gradient(circle at 15px 50%,#fff 11px,transparent 12px) #3a3a3a; cursor:pointer; }
+  .check input:checked { background:radial-gradient(circle at 35px 50%,#000 11px,transparent 12px) #fff; }
+  #toggle { align-self:center; width:88px; height:88px; padding:0; border:0; border-radius:50%; background:#fff; cursor:pointer; display:grid; place-items:center; }
+  #toggle svg { width:36px; height:36px; }
+  #toggle .stop, .on #toggle .play { display:none; }
+  .on #toggle .stop { display:block; }
+  :focus-visible { outline:2px solid var(--hot); outline-offset:4px; }
+  #bpm:focus-visible { outline-offset:0; }
+  @media (max-height:640px) { main { padding-top:14px; gap:8px; } #toggle { width:72px; height:72px; } }
 </style>
 </head>
 <body>
-<main>
+<main id="app">
   <h1>7/8 節拍器</h1>
-  <div class="top">
-    <label class="tempo"><span class="meter">7/8</span><svg viewBox="0 0 17 38" aria-hidden="true"><ellipse cx="7" cy="32" rx="6.6" ry="4.8" transform="rotate(-20 7 32)"/><path d="M13 31V2" stroke="#111" stroke-width="1.8"/></svg>=
-      <input type="number" id="bpm" min="30" max="240" value="120" inputmode="numeric" aria-label="速度，每分鐘四分音符數"></label>
-    <div id="count"></div>
+  <div class="beats"><div id="score"></div><div id="count"></div></div>
+  <div>
+    <div class="tempo">
+      <button type="button" id="minus" aria-label="慢一點">−</button>
+      <div class="num"><input type="number" id="bpm" min="30" max="240" value="120" inputmode="numeric" aria-label="速度，每分鐘四分音符數"><span>四分音符／分鐘</span></div>
+      <button type="button" id="plus" aria-label="快一點">+</button>
+    </div>
+    <input type="range" id="slider" min="30" max="240" value="120" aria-label="速度" style="margin-top:20px">
   </div>
-  <div id="score" role="img" aria-label="7/8 拍，2+2+3、3+2+2 兩小節反覆"></div>
-  <label class="row">速度<input type="range" id="slider" min="30" max="240" value="120"></label>
-  <label class="row">音量<input type="range" id="vol" min="0" max="100" value="80"><output id="volText">80%</output></label>
-  <label class="check"><input type="checkbox" id="sub" checked>非重拍的八分音符</label>
-  <button id="toggle" type="button">開始</button>
+  <div class="settings">
+    <label class="row">音量<input type="range" id="vol" min="0" max="100" value="80"><output id="volText">80%</output></label>
+    <label class="check">非重拍的八分音符<input type="checkbox" id="sub" checked></label>
+  </div>
+  <button id="toggle" type="button" aria-label="開始"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="play" d="M10 4l22 14-22 14z"/><path class="stop" d="M6 6h24v24H6z"/></svg></button>
 </main>
 <script>
 const BARS = [[2, 2, 3], [3, 2, 2]];
@@ -123,6 +139,7 @@ function draw() {
   while (queue.length && queue[0].time <= ctx.currentTime) current = queue.shift();
   if (current) {
     $('count').textContent = current.count || '';
+    $('app').classList.toggle('counting', !!current.count);
     dots.forEach((dot, i) => dot.classList.toggle('now', i === current.step));
   }
   requestAnimationFrame(draw);
@@ -130,7 +147,8 @@ function draw() {
 
 async function start() {
   running = true;
-  $('toggle').textContent = '停止';
+  $('toggle').setAttribute('aria-label', '停止');
+  $('app').classList.add('on');
   // 支援的 iPhone 在靜音模式下也會出聲
   if (navigator.audioSession) navigator.audioSession.type = 'playback';
   if (!ctx) {
@@ -154,24 +172,34 @@ function stop() {
   running = false;
   clearInterval(timer);
   live.forEach(osc => osc.stop());
-  $('toggle').textContent = '開始';
+  $('toggle').setAttribute('aria-label', '開始');
+  $('app').classList.remove('on', 'counting');
   $('count').textContent = '';
   dots.forEach(dot => dot.classList.remove('now'));
 }
 
+const fill = el => el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min) * 100 + '%');
+
 function setBpm(value) {
   bpm = Math.min(240, Math.max(30, Math.round(Number(value)) || 120));
   $('slider').value = bpm;
+  fill($('slider'));
 }
 $('slider').oninput = e => { setBpm(e.target.value); $('bpm').value = bpm; };
 $('bpm').oninput = e => { if (e.target.value >= 30 && e.target.value <= 240) setBpm(e.target.value); };
 $('bpm').onchange = e => { setBpm(e.target.value); e.target.value = bpm; };
+const nudge = d => { setBpm(bpm + d); $('bpm').value = bpm; };
+$('minus').onclick = () => nudge(-1);
+$('plus').onclick = () => nudge(1);
 $('sub').onchange = () => $('score').classList.toggle('weak-off', !$('sub').checked);
 $('vol').oninput = () => {
+  fill($('vol'));
   $('volText').textContent = $('vol').value + '%';
   if (master) master.gain.setTargetAtTime(volume(), ctx.currentTime, 0.01);
 };
 $('toggle').onclick = () => running ? stop() : start();
+fill($('slider'));
+fill($('vol'));
 </script>
 </body>
 </html>
